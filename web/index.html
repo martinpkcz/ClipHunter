@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="cs"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipHunter • Střižna</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script></head>
+<body>
+<header><nav><div class="brand"><img src="icon.svg" width="36" alt="">ClipHunter</div>
+<div class="row"><span class="online"><i></i> Lokální režim</span><button class="ghost" id="help"><b data-icon="help"></b>Nápověda</button></div></nav></header>
+<main>
+<section id="home">
+<div id="drop">
+<div class="intro">
+<div class="eyebrow"><span></span> AUTOMATICKÝ STŘIH</div>
+<h1>Z dlouhého videa<br> <em>krátké klipy.</em></h1>
+<p>Najdi nejlepší momenty podle zvuku a pohybu.<br>Uprav výřez, přidej titulky a exportuj do MP4.</p>
+<div class="row heroActions"><button class="primary" id="choose"><b data-icon="upload"></b>Vybrat video</button>
+<span>nebo ho přetáhni sem</span></div>
+<small>MP4 &nbsp;·&nbsp; MOV &nbsp;·&nbsp; MKV &nbsp;·&nbsp; WebM &nbsp;·&nbsp; AVI</small></div>
+<button id="demo" aria-label="Vyzkoušet ukázkové video">
+<span class="screen"><img src="cover.jpg" alt="Neonová cesta při západu slunce"><span class="mask"><i></i><i></i><i></i><i></i></span>
+<span class="demoDuration">00:24</span>
+<span class="roundPlay"><b data-icon="play"></b></span></span>
+<span class="track" id="deco"></span>
+<span class="demoLink">Vyzkoušet ukázkové video <b data-icon="arrow"></b></span>
+</button>
+</div>
+<input type="file" id="file" accept="video/*,.mkv,.avi,.mov,.webm" hidden>
+</section>
+<section id="studio" hidden>
+<div class="between heading"><div><h2 id="filename"></h2><small id="meta"></small></div><button id="reset"><b data-icon="plus"></b>Nové video</button></div>
+<div class="layout">
+<aside class="panel source">
+<div class="between"><h3>Návrhy <span id="amount"></span></h3><button class="ghost" id="all">Vybrat vše</button></div>
+<p class="muted" id="noClips">Nastav délku a počet klipů. Pak spusť hledání nebo přidej vlastní úsek.</p>
+<div id="clips"></div>
+<button class="full" id="add"><b data-icon="plus"></b>Přidat úsek</button>
+</aside>
+<div class="panel preview">
+<div class="stage">
+<div id="screen"><canvas id="back"></canvas><video playsinline id="video" preload="auto"></video><div id="subtitle"></div></div>
+<button id="proxy" hidden>Vytvořit kompatibilní náhled</button>
+</div>
+<div class="between controls"><button id="play" class="ghost" aria-label="Přehrát"><b data-icon="play"></b></button>
+<output id="clock">00:00 / 00:00</output>
+<button id="sound" class="ghost" aria-label="Zvuk"><b data-icon="volume"></b></button></div>
+<canvas id="wave" width="1000" height="90" title="Kliknutím se posuneš ve videu"></canvas>
+<div class="row trim" id="trim">
+<label>Od (s)<input type="number" step=".01" id="start" min="0"></label>
+<button id="fromHere" title="Začátek v čase přehrávače">[</button>
+<button id="toHere" title="Konec v čase přehrávače">]</button>
+<label>Do (s)<input type="number" step=".01" id="end" min=".25"></label>
+</div>
+</div>
+<aside class="panel adjust">
+<h3>Výřez klipu</h3>
+<label>Formát<select id="ratio"><option value="vertical">9:16 • Shorts a TikTok</option><option value="square">1:1 • Čtverec</option><option value="wide">16:9 • YouTube</option></select></label>
+<label>Kompozice<select id="mode"><option value="crop">Vyplnit obraz</option><option value="fit">Rozmazané pozadí</option><option value="face" id="face">Sledovat obličej</option></select></label>
+<div id="position"><label id="xLabel">Vodorovná poloha<input id="x" type="range" min="0" max="1" step=".005" value=".5"></label>
+<label id="yLabel">Svislá poloha<input id="y" type="range" min="0" max="1" step=".005" value=".5"></label></div>
+<small id="faceNote" hidden>Sledování se projeví až v exportu.</small>
+<label>Vložené titulky<select id="style"><option value="white">Bílé • animované</option><option value="gold">Žluté • animované</option><option value="off">Nevkládat</option></select></label>
+<label>Rozlišení<select id="quality"><option value="1080">Full HD · 1080</option><option value="720">HD · 720</option></select></label>
+<button id="apply" class="full">Použít pro všechny klipy</button>
+</aside>
+</div>
+<div class="between out"><small id="summary"></small><button class="primary" id="render"><b data-icon="download"></b>Exportovat</button></div>
+<section class="panel" id="exports" hidden><div class="between"><h3>Hotové klipy</h3><a id="zip" class="primary btn" download><b data-icon="download"></b>Stáhnout ZIP</a></div>
+<div id="files"></div><small>Ulož si soubory před otevřením dalšího videa nebo ukončením aplikace.</small></section>
+</section>
+<section class="panel prefs">
+<div class="between"><h3><b data-icon="sliders"></b>Nastavení hledání</h3><button id="defaults" class="ghost"><b data-icon="reset"></b>Výchozí</button></div>
+<div class="grid">
+<label>Délka klipu <span class="unit">sekundy</span><input id="length" type="number" min="1" max="180" value="30"></label>
+<label>Počet klipů <span class="unit">maximum</span><select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select></label>
+<label>Zdroj titulků<select id="subs"><option value="none">Bez titulků</option><option value="srt">Vlastní soubor SRT</option><option id="whisperOpt" value="whisper">Automaticky • Whisper</option></select></label>
+</div>
+<div id="whisper" hidden><div class="grid"><label>Jazyk<select id="lang"><option value="">Rozpoznat</option><option value="cs">Čeština</option><option value="en">Angličtina</option><option value="sk">Slovenština</option><option value="de">Němčina</option><option value="pl">Polština</option><option value="es">Španělština</option><option value="ru">Ruština</option></select></label><label>Model<select id="model"><option>tiny</option><option selected>base</option><option>small</option></select></label></div>
+<p>První použití stáhne model. Přepis probíhá na tvém počítači.</p></div>
+<div id="import" hidden>
+<div class="between"><h4>Titulky SRT</h4><button id="openSrt">Otevřít SRT</button><input id="srtFile" type="file" hidden accept=".srt"></div>
+<textarea id="srt" rows="6" aria-label="Obsah titulků" placeholder="1&#10;00:00:01,000 --> 00:00:03,000&#10;Tvůj první titulek"></textarea>
+<small>Časy se vztahují k původnímu videu. Úpravy se použijí při exportu.</small></div>
+<div id="findArea" class="between" hidden><small id="hint"></small><button class="primary" id="find"><b data-icon="scan"></b>Najít klipy</button></div>
+</section>
+<footer><span><b data-icon="lock"></b>Video zůstává na tvém počítači.</span><span>ClipHunter &nbsp; / &nbsp; v1.0</span></footer>
+</main>
+<dialog id="busy"><div class="between"><strong id="message"></strong><span id="percent"></span></div><progress id="progress" max="100"></progress><button id="cancel">Zrušit</button></dialog>
+<dialog id="guide"><div class="between"><h2>Jak na to</h2><button class="ghost" data-close>✕</button></div>
+<ol><li>Vyber soubor, nebo vyzkoušej ukázkové video. Zvol délku klipů a spusť hledání. Návrhy se nepřekrývají, takže jich může vzniknout méně.</li>
+<li>Kliknutím na návrh otevřeš jeho náhled. Zaškrtávátkem vybíráš klipy k exportu. Klikni do časové osy a pomocí [ a ] uprav začátek a konec. Mezerník ovládá přehrávání.</li>
+<li>Uprav výřez a titulky. Pro celý obraz zvol rozmazané pozadí. Po exportu si ulož MP4, SRT nebo ZIP.</li></ol>
+<p id="features"></p><p>Volitelné funkce nainstaluješ podle souboru START-CZ.md. Při prvním přepisu se stáhne model. Aplikaci ukončíš pomocí Ctrl+C v terminálu. Nejdřív si ulož výsledky.</p></dialog>
+<dialog id="view"><div class="between"><h3>Výsledek</h3><button data-close>Zavřít</button></div><video controls playsinline id="result"></video></dialog>
+<dialog id="error"><h3>Něco se nepovedlo</h3><p id="err"></p><button data-close>Rozumím</button></dialog>
+</body></html>
