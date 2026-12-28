@@ -1,0 +1,3 @@
+# Optional. Tested core does not import these packages by default.
+opencv-python-headless>=4.9,<5
+faster-whisper>=1.1,<2
